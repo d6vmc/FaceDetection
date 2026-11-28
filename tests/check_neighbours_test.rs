@@ -1,5 +1,4 @@
-use face_detection::check_neighbours;
-
+use face_detection::lbp::check_neighbours;
 #[test]
 fn mixed_neighbours_produce_expected_lbp() {
     let neighbours = [120, 90, 100, 200, 70, 110, 60, 80];

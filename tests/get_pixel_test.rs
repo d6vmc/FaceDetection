@@ -1,4 +1,4 @@
-use face_detection::get_pixel;
+use face_detection::image::get_pixel;
 
 #[test]
 fn returns_expected_pixels_in_a_rectangular_image() {

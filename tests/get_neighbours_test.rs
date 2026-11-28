@@ -1,4 +1,5 @@
-use face_detection::{check_neighbours, get_neighbours};
+use face_detection::image::get_neighbours;
+use face_detection::lbp::check_neighbours;
 
 #[test]
 fn returns_clockwise_neighbours_starting_at_top_left() {
