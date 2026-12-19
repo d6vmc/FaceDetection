@@ -17,6 +17,98 @@ fn sample(n: usize) -> Vec<f32> {
     return features;
 }
 
+// В трёх образцах отличаются разные участки лица.
+fn add_three_samples(database: &mut Database, name: &str, count: usize) -> usize {
+    let id = database.add_user(name, sample(count)).unwrap();
+    for i in 1..3 {
+        let mut features = sample(count);
+        features.rotate_right(i * count * 256);
+        database.add_sample(id, features).unwrap();
+    }
+    return id;
+}
+
+#[test]
+fn three_close_samples_confirm_the_same_user() {
+    let mut database = Database::new();
+    let id = add_three_samples(&mut database, "Анна", 10);
+    database.add_sample(id, sample(60)).unwrap();
+    database.add_user("Иван", sample(20)).unwrap();
+
+    // У каждого из трёх расстояние 10, у средней гистограммы 6.
+    let query = sample(0);
+    let result = recognize(&database, &query, 6.1).unwrap();
+    let RecognitionResult::Known {
+        id: found,
+        distance,
+        ..
+    } = result
+    else {
+        panic!("Ожидалось совпадение");
+    };
+    assert_eq!(found, id);
+    assert!((distance - 6.0).abs() < 0.00001);
+    assert_eq!(
+        recognize(&database, &query, 5.9),
+        Some(RecognitionResult::Unknown { distance })
+    );
+    assert_eq!(recognize(&database, &query, 64.0), Some(result));
+}
+
+#[test]
+fn similar_average_from_another_user_prevents_a_false_match() {
+    let mut database = Database::new();
+    add_three_samples(&mut database, "Анна", 10);
+    add_three_samples(&mut database, "Иван", 12);
+    // Расстояния до средних гистограмм 6 и 7,2. Отрыв меньше 20 %.
+    assert_eq!(
+        recognize(&database, &sample(0), 8.0),
+        Some(RecognitionResult::Unknown { distance: 10.0 })
+    );
+}
+
+#[test]
+fn averaging_requires_three_samples_closer_than_any_other_user() {
+    let mut database = Database::new();
+    let id = database.add_user("Анна", sample(10)).unwrap();
+    let mut second = sample(10);
+    second.rotate_right(10 * 256);
+    database.add_sample(id, second).unwrap();
+    let mut third = sample(14);
+    third.rotate_right(20 * 256);
+    database.add_sample(id, third).unwrap();
+    database.add_user("Иван", sample(12)).unwrap();
+
+    // У Анны два ближайших образца, но третий по расстоянию принадлежит Ивану.
+    assert_eq!(
+        recognize(&database, &sample(0), 8.0),
+        Some(RecognitionResult::Unknown { distance: 10.0 })
+    );
+}
+
+#[test]
+fn averaging_does_not_resolve_a_tie_or_replace_a_missing_competitor() {
+    let mut database = Database::new();
+    let id = add_three_samples(&mut database, "Анна", 10);
+    let query = sample(0);
+    let unknown = Some(RecognitionResult::Unknown { distance: 10.0 });
+    assert_eq!(recognize(&database, &query, 8.0), unknown);
+
+    database.add_user("Иван", sample(10)).unwrap();
+    assert_eq!(recognize(&database, &query, 8.0), unknown);
+    assert_eq!(recognize(&database, &query, 64.0), unknown);
+
+    let exact = recognize(&database, &database.users()[0].samples[1], 0.0).unwrap();
+    assert_eq!(
+        exact,
+        RecognitionResult::Known {
+            id,
+            name: String::from("Анна"),
+            distance: 0.0,
+        }
+    );
+}
+
 #[test]
 fn closest_sample_can_be_in_the_middle_of_the_database() {
     let mut database = Database::new();
