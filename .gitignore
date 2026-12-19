@@ -4,3 +4,4 @@
 /.venv/
 __pycache__/
 /models/face_landmarker.task
+.DS_Store
