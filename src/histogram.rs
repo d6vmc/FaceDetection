@@ -1,4 +1,4 @@
-const HISTOGRAM_SIZE: usize = 256;
+pub(crate) const HISTOGRAM_SIZE: usize = 256;
 
 pub fn build_histogram(codes: &[u8]) -> [u32; HISTOGRAM_SIZE] {
     let mut counters: [u32; HISTOGRAM_SIZE] = [0; HISTOGRAM_SIZE];
@@ -18,18 +18,8 @@ pub fn build_feature_vector(
     grid_x: usize,
     grid_y: usize,
 ) -> Option<Vec<u32>> {
-    let size = width.checked_mul(height);
-    let area = match size {
-        Some(size) => size,
-        None => {
-            return None;
-        }
-    };
-
-    if width == 0 || height == 0 {
-        return None;
-    }
-    if map_codes.len() != area {
+    let area: usize = width.checked_mul(height)?;
+    if width == 0 || height == 0 || map_codes.len() != area {
         return None;
     }
     if grid_x == 0 || grid_y == 0 {
@@ -74,7 +64,7 @@ pub fn normalize_feature_vector(features: &[u32]) -> Option<Vec<f32>> {
         return None;
     }
 
-    let mut normalized: Vec<f32> = vec![];
+    let mut normalized = Vec::with_capacity(features.len());
 
     for histogram in features.chunks_exact(HISTOGRAM_SIZE) {
         // Сумма 256 счётчиков может превышать предел u32.

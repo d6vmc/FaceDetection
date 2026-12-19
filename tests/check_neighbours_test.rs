@@ -1,4 +1,5 @@
 use face_detection::lbp::check_neighbours;
+
 #[test]
 fn mixed_neighbours_produce_expected_lbp() {
     let neighbours = [120, 90, 100, 200, 70, 110, 60, 80];
@@ -45,7 +46,10 @@ fn each_neighbour_sets_its_corresponding_bit() {
 
 #[test]
 fn zero_center_sets_all_bits() {
-    assert_eq!(check_neighbours([0, 1, 50, 100, 150, 200, 254, 255], 0), 255);
+    assert_eq!(
+        check_neighbours([0, 1, 50, 100, 150, 200, 254, 255], 0),
+        255
+    );
 }
 
 #[test]
