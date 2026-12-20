@@ -4,6 +4,14 @@
 
 **[Техническая документация](docs/documentation.md)** · [Результаты измерений](docs/measurements.md) · [Инструкция по калибровке](python/README.md)
 
+## Демонстрация
+
+На видео показан полный процесс распознавания лица, включая проверку моргания, поворота головы и добавление нового образца пользователя.
+
+**[▶ Смотреть демонстрацию (1:08)](video/FaceDetection.mp4?raw=true)** · [Русские субтитры](video/FaceDetection.ru.srt?raw=true)
+
+[![FaceDetection Demo](docs/images/registration.png)](video/FaceDetection.mp4?raw=true)
+
 ## Быстрый запуск
 
 Нужны веб-камера, Python и Rust с Cargo. Проект проверен на macOS arm64 с Python 3.14.3 и Rust 1.99.1. Выполни команды из корня проекта.
